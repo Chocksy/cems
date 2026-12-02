@@ -14,9 +14,6 @@ from cems.llm.client import get_client
 
 logger = logging.getLogger(__name__)
 
-# Default model — matches observation_extraction.py and observation_reflection.py
-CLASSIFIER_MODEL = "google/gemini-2.5-flash"
-
 VALID_CLASSIFICATIONS = {"duplicate", "related", "conflicting", "distinct"}
 
 CLASSIFICATION_SYSTEM_PROMPT = """You classify the relationship between two memories stored in a personal knowledge system.
@@ -71,7 +68,7 @@ def classify_memory_pair(
 
     try:
         client = get_client()
-        use_model = model or CEMSConfig().model_for(CLASSIFIER_MODEL)
+        use_model = model or CEMSConfig().model_for(CEMSConfig().dedup_model)
 
         response = client.complete(
             prompt=f"Memory A:\n{content_a}\n\nMemory B:\n{content_b}",

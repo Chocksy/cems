@@ -28,8 +28,6 @@ DETAILED_CAP = 10_000  # chars
 # their full content for search/agentic retrieval. Only 'pinned' tag and
 # 'entity-page' category are protected; all other categories are eligible.
 
-DISTILLATION_MODEL = "google/gemini-2.5-flash-lite"
-
 DISTILLATION_PROMPT = """You are condensing a memory into a terse, fact-dense summary.
 
 Rules:
@@ -184,7 +182,7 @@ class DistillationJob:
             response = client.complete(
                 prompt=prompt,
                 system="You are a memory condensation agent. Output only the condensed text.",
-                model=CEMSConfig().model_for(DISTILLATION_MODEL),
+                model=CEMSConfig().model_for(CEMSConfig().distillation_model),
                 temperature=0.1,
                 max_tokens=1000,
                 fast_route=False,
@@ -208,7 +206,7 @@ class DistillationJob:
             response = client.complete(
                 prompt=prompt,
                 system="You are a memory condensation agent. Output only the condensed text.",
-                model=CEMSConfig().model_for(DISTILLATION_MODEL),
+                model=CEMSConfig().model_for(CEMSConfig().distillation_model),
                 temperature=0.1,
                 max_tokens=4000,
                 fast_route=False,

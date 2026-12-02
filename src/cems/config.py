@@ -13,6 +13,8 @@ Environment Variables for Server:
     - CEMS_LLM_BASE_URL: Chat completions base URL (default: https://openrouter.ai/api/v1)
     - CEMS_LLM_API_KEY: API key for the LLM endpoint
     - CEMS_LLM_MODEL: Model for maintenance (default: qwen/qwen3-32b)
+    - CEMS_SUMMARY_MODEL, CEMS_DEDUP_MODEL, CEMS_REFLECTION_MODEL, CEMS_DISTILLATION_MODEL:
+      per-job models on OpenRouter (ignored on other hosts)
     - CEMS_EMBEDDING_BASE_URL: Embeddings base URL (defaults to CEMS_LLM_BASE_URL)
     - CEMS_EMBEDDING_API_KEY: API key for embeddings (defaults to the LLM key)
     - CEMS_EMBEDDING_MODEL: Embedding model (default: openai/text-embedding-3-small)
@@ -88,6 +90,14 @@ class CEMSConfig(BaseSettings):
     llm_model: str = Field(
         default="qwen/qwen3-32b",
         description="Model for maintenance ops (provider/model on OpenRouter, plain name elsewhere)",
+    )
+    # OpenRouter-only per-job models. Non-OpenRouter hosts use llm_model (see model_for).
+    # Set them in the deploy env, not just here, so the model watchdog can see them.
+    summary_model: str = Field(default="google/gemini-3.5-flash-lite", description="Session summary extraction")
+    dedup_model: str = Field(default="google/gemini-3.5-flash-lite", description="Duplicate/conflict classifier")
+    reflection_model: str = Field(default="google/gemini-3.5-flash-lite", description="Observation reflection")
+    distillation_model: str = Field(
+        default="google/gemini-2.5-flash-lite", description="Distillation and orphan topic assignment"
     )
     embedding_base_url: str | None = Field(
         default=None,

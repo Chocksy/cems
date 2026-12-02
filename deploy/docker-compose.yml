@@ -42,6 +42,10 @@ services:
       CEMS_LLM_API_KEY: ${CEMS_LLM_API_KEY:-}
       CEMS_LLM_MODEL: ${CEMS_LLM_MODEL:-qwen/qwen3-32b}
       CEMS_AGENTIC_MODEL: ${CEMS_AGENTIC_MODEL:-google/gemini-2.5-flash-lite}
+      CEMS_SUMMARY_MODEL: ${CEMS_SUMMARY_MODEL:-google/gemini-3.5-flash-lite}
+      CEMS_DEDUP_MODEL: ${CEMS_DEDUP_MODEL:-google/gemini-3.5-flash-lite}
+      CEMS_REFLECTION_MODEL: ${CEMS_REFLECTION_MODEL:-google/gemini-3.5-flash-lite}
+      CEMS_DISTILLATION_MODEL: ${CEMS_DISTILLATION_MODEL:-google/gemini-2.5-flash-lite}
       CEMS_EMBEDDING_BASE_URL: ${CEMS_EMBEDDING_BASE_URL:-}
       CEMS_EMBEDDING_API_KEY: ${CEMS_EMBEDDING_API_KEY:-}
       CEMS_EMBEDDING_MODEL: ${CEMS_EMBEDDING_MODEL:-openai/text-embedding-3-small}

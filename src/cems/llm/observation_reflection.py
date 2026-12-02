@@ -14,8 +14,6 @@ from cems.llm.client import get_client
 
 logger = logging.getLogger(__name__)
 
-REFLECTOR_MODEL = "google/gemini-2.5-flash"
-
 REFLECTOR_SYSTEM_PROMPT = """You are the memory consciousness of a coding assistant. You are consolidating accumulated observations into a compressed, non-redundant set.
 
 These observations are the ONLY way the assistant remembers past sessions. Any information you drop will be permanently forgotten.
@@ -93,7 +91,7 @@ def reflect_observations(
     observations_text = "\n".join(lines)
 
     client = get_client()
-    use_model = model or CEMSConfig().model_for(REFLECTOR_MODEL)
+    use_model = model or CEMSConfig().model_for(CEMSConfig().reflection_model)
 
     system = REFLECTOR_SYSTEM_PROMPT.format(
         project_context=project_context or "various projects"

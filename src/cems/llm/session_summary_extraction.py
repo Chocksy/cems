@@ -19,8 +19,6 @@ from cems.llm.client import get_client
 
 logger = logging.getLogger(__name__)
 
-SUMMARY_MODEL = "google/gemini-2.5-flash"
-
 SUMMARY_SYSTEM_PROMPT = """You are the memory consciousness of a coding assistant. You extract structured facts from sessions that will be stored as long-term memories and recalled across FUTURE sessions — possibly weeks or months later. These facts are the ONLY way the assistant remembers what happened.
 
 You are extracting facts from a coding session{project_label}.
@@ -135,7 +133,8 @@ def extract_session_summary(
         content = content[:half] + "\n\n[...truncated...]\n\n" + content[-half:]
 
     client = get_client()
-    use_model = model or CEMSConfig().model_for(SUMMARY_MODEL)
+    config = CEMSConfig()
+    use_model = model or config.model_for(config.summary_model)
 
     project_label = f" for: {project_context}" if project_context else ""
 
@@ -157,7 +156,7 @@ def extract_session_summary(
     )
 
     # Enable fast_route (Cerebras/Groq) when using a non-Gemini model override
-    use_fast_route = use_model != SUMMARY_MODEL
+    use_fast_route = use_model != config.summary_model
 
     try:
         response = client.complete(

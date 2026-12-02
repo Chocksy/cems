@@ -171,7 +171,7 @@ class TestClassifyMemoryPair:
         classify_memory_pair("A", "B")
 
         call_kwargs = mock_client.complete.call_args[1]
-        assert call_kwargs["model"] == "google/gemini-2.5-flash"
+        assert call_kwargs["model"] == "google/gemini-3.5-flash-lite"
         assert call_kwargs["fast_route"] is False
         assert call_kwargs["temperature"] == 0.0
 

@@ -190,7 +190,7 @@ class OrphanAssignerJob:
             response = client.complete(
                 prompt=prompt,
                 system="You are a memory classification agent. Output only an ID or 'none'.",
-                model=CEMSConfig().model_for("google/gemini-2.5-flash-lite"),
+                model=CEMSConfig().model_for(CEMSConfig().distillation_model),
                 temperature=0.0,
                 max_tokens=50,
                 fast_route=False,

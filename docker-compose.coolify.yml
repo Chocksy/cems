@@ -15,6 +15,13 @@ services:
       CEMS_SERVER_HOST: 0.0.0.0
       CEMS_SERVER_PORT: 8765
       CEMS_MCP_PUBLIC_URL: https://mcp-cems.chocksy.com/mcp
+      # Models: set every one in Coolify so the model watchdog checks them
+      CEMS_LLM_MODEL: ${CEMS_LLM_MODEL:-qwen/qwen3-32b}
+      CEMS_AGENTIC_MODEL: ${CEMS_AGENTIC_MODEL:-google/gemini-2.5-flash-lite}
+      CEMS_SUMMARY_MODEL: ${CEMS_SUMMARY_MODEL:-google/gemini-3.5-flash-lite}
+      CEMS_DEDUP_MODEL: ${CEMS_DEDUP_MODEL:-google/gemini-3.5-flash-lite}
+      CEMS_REFLECTION_MODEL: ${CEMS_REFLECTION_MODEL:-google/gemini-3.5-flash-lite}
+      CEMS_DISTILLATION_MODEL: ${CEMS_DISTILLATION_MODEL:-google/gemini-2.5-flash-lite}
     # Memory limit prevents OOM cascade that kills other services on the host.
     # Idle: ~115 MB RSS. Search joins chunks with doc metadata (not full content).
     mem_limit: 768m

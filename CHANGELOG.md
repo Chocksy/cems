@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.15.5
+
+Session summaries, observation reflection and dedup work again. OpenRouter removed `google/gemini-2.5-flash` on 2026-12-02, so all three failed with a 404. They now use `google/gemini-3.5-flash-lite`, which costs the same and does not spend hidden reasoning tokens (`gemini-3.7-flash` did, and it cut the dedup JSON off at 200 tokens).
+
+- Every OpenRouter model is now an env var: `CEMS_SUMMARY_MODEL`, `CEMS_DEDUP_MODEL`, `CEMS_REFLECTION_MODEL` and `CEMS_DISTILLATION_MODEL` (distillation and orphan topic assignment). They only apply on OpenRouter; other hosts keep using `CEMS_LLM_MODEL`.
+- `docker-compose.coolify.yml` passes all six model vars to the server. Before, `CEMS_LLM_MODEL` and `CEMS_AGENTIC_MODEL` set in Coolify never reached the container.
+
 ## 0.15.4
 
 Agentic search costs about 3x less. One memory call now does the work of the three role agents (direct seeker, inference engine, temporal navigator), so a search makes 2 LLM calls instead of 4. On 40 queries graded by Claude Haiku 5.5, the merged call scored 0.97 against 1.01 for the three agents, with 0% unusable answers against 5%, and median latency fell from 1.9s to 1.2s.

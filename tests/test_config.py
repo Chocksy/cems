@@ -175,5 +175,12 @@ class TestModelFor:
         assert cfg.model_for("google/gemini-2.5-flash") == "qwen3:8b"
         assert cfg.model_for("google/gemini-2.5-flash-lite") == "qwen3:8b"
 
+    def test_job_models_come_from_env(self, monkeypatch):
+        monkeypatch.setenv("CEMS_SUMMARY_MODEL", "z-ai/glm-test")
+        monkeypatch.setenv("CEMS_DISTILLATION_MODEL", "x/y")
+        cfg = CEMSConfig(llm_base_url="https://openrouter.ai/api/v1")
+        assert cfg.model_for(cfg.summary_model) == "z-ai/glm-test"
+        assert cfg.model_for(cfg.distillation_model) == "x/y"
+
     def test_default_config_is_openrouter(self):
         assert CEMSConfig().model_for("google/gemini-2.5-flash") == "google/gemini-2.5-flash"
