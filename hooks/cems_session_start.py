@@ -136,11 +136,35 @@ def format_foundation(guidelines: list[dict]) -> str:
 AUTO_UPDATE_INTERVAL = 300  # 5 minutes — background no-op if already latest
 
 
+def _repair_command() -> list[str] | None:
+    """Return the reinstall command if an update was killed halfway, else None.
+
+    A killed `uv tool install` leaves links in ~/.local/bin that point at
+    nothing, or only some of the links. After a real uninstall they are all
+    gone, so CEMS stays removed.
+    The killed run may have been a version change, so the hooks are redeployed too.
+    """
+    import shutil
+
+    # ponytail: uv's default bin dir only, add `uv tool dir --bin` if someone moves it
+    bin_dir = Path.home() / ".local" / "bin"
+    links = [bin_dir / name for name in ("cems", "cems-mcp", "cems-observer", "cems-server")]
+    uv = shutil.which("uv")
+    if uv and any(link.is_symlink() for link in links) and not all(link.exists() for link in links):
+        script = (
+            '"$1" tool install "cems @ git+https://github.com/chocksy/cems.git" --force'
+            ' && "$2" update --hooks >/dev/null 2>&1'
+        )
+        return ["/bin/sh", "-c", script, "sh", uv, str(links[0])]
+    return None
+
+
 def _maybe_auto_update() -> None:
     """Check if CEMS should auto-update (every 5min, background, non-blocking).
 
     Checks ~/.cems/.last_update_check timestamp. If older than 5min,
     spawns `cems update` in the background. Respects CEMS_AUTO_UPDATE=0.
+    If a killed update left the install broken, reinstalls it instead.
     """
     import shutil
     import time
@@ -183,6 +207,18 @@ def _maybe_auto_update() -> None:
     except OSError:
         return
 
+    # Run from home: in a project with its own .cems/credentials, the hook redeploy
+    # would rewrite that file and skip the global hooks.
+    home = Path.home()
+
+    repair = _repair_command()
+    if repair:
+        with (marker.parent / "update.log").open("a") as log:
+            log.write(f"[{time.strftime('%Y-%m-%d %H:%M:%S UTC', time.gmtime())}] REPAIR: commands missing, reinstalling\n")
+            log.flush()
+            subprocess.Popen(repair, cwd=home, stdout=log, stderr=log, start_new_session=True)
+        return
+
     # Find cems binary
     cems_bin = shutil.which("cems")
     if not cems_bin:
@@ -192,6 +228,7 @@ def _maybe_auto_update() -> None:
     try:
         subprocess.Popen(
             [cems_bin, "update"],
+            cwd=home,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
             start_new_session=True,

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.15.6
+
+If an auto-update gets killed halfway, the next Claude Code session repairs the install. The updater used to delete and reinstall CEMS on every check, up to every 5 minutes, even with nothing new. One of those runs was killed on 2026-12-23, and `cems`, `cems-mcp`, `cems-observer` and `cems-server` were gone until someone noticed 8 days later.
+
+- `cems update` skips the reinstall when the installed commit is already GitHub's latest and all commands exist.
+- The Claude Code SessionStart hook spots broken or partly missing links in `~/.local/bin`, reinstalls CEMS, redeploys the hooks and writes `REPAIR` to `~/.cems/update.log`. `CEMS_AUTO_UPDATE=0` turns this off too.
+- Auto-updates now run from your home folder. Started from a project with its own `.cems/credentials`, they rewrote that file and skipped the new hooks.
+
 ## 0.15.5
 
 Session summaries, observation reflection and dedup work again. OpenRouter removed `google/gemini-2.5-flash` on 2026-12-02, so all three failed with a 404. They now use `google/gemini-3.5-flash-lite`, which costs the same and does not spend hidden reasoning tokens (`gemini-3.7-flash` did, and it cut the dedup JSON off at 200 tokens).
