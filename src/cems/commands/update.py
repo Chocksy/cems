@@ -7,12 +7,14 @@ Usage:
     cems update --hooks     # Only re-deploy hooks/skills (no package upgrade)
 """
 
+import json
 import os
 import signal
 import shutil
 import subprocess
 import time
 from datetime import datetime, timezone
+from importlib.metadata import distribution
 from importlib.metadata import version as pkg_version
 from pathlib import Path
 
@@ -20,7 +22,9 @@ import click
 
 from cems.cli_utils import console
 
-PACKAGE_SOURCE = "cems @ git+https://github.com/chocksy/cems.git"
+REPO_URL = "https://github.com/chocksy/cems.git"
+PACKAGE_SOURCE = f"cems @ git+{REPO_URL}"
+COMMANDS = ("cems", "cems-mcp", "cems-observer", "cems-server")
 UPDATE_LOG = Path.home() / ".cems" / "update.log"
 
 
@@ -61,6 +65,27 @@ def _log_update(message: str) -> None:
             f.write(f"[{ts}] {message}\n")
     except OSError:
         pass
+
+
+def _is_up_to_date() -> bool:
+    """True if every command exists and the installed commit is GitHub's HEAD.
+
+    `uv tool install --force` deletes and rewrites the live install, so a run
+    that gets killed leaves no cems-mcp behind. Only do that for a new commit.
+    Any doubt returns False, which reinstalls.
+    """
+    if not all(shutil.which(command) for command in COMMANDS):
+        return False
+    try:
+        direct_url = json.loads(distribution("cems").read_text("direct_url.json") or "{}")
+        installed = direct_url.get("vcs_info", {}).get("commit_id")
+        result = subprocess.run(
+            ["git", "ls-remote", REPO_URL, "HEAD"],
+            capture_output=True, text=True, timeout=30,
+        )
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return False
+    return bool(installed) and result.stdout.split()[:1] == [installed]
 
 
 def _upgrade_package() -> bool:
@@ -240,7 +265,7 @@ def update_cmd(hooks_only: bool) -> None:
         console.print(f"Current version: [cyan]{old_version}[/cyan]")
         console.print()
 
-        if not _upgrade_package():
+        if not _is_up_to_date() and not _upgrade_package():
             raise click.Abort()
 
         # Get version from fresh process (importlib cache won't see the new version)

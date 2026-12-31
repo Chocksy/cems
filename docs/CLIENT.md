@@ -80,7 +80,7 @@ Available in Claude Code, Cursor, and Codex.
 
 ## Updating
 
-CEMS auto-updates when you start a new Claude Code session. The SessionStart hook pulls the latest version in the background if your install is >24 hours old.
+CEMS auto-updates when you start a new Claude Code session. The SessionStart hook checks GitHub in the background, at most once every 5 minutes, and reinstalls when there is a new commit. If an update was killed halfway and the commands are missing, the hook reinstalls them. Both are logged in `~/.cems/update.log`.
 
 Manual update:
 
