@@ -140,7 +140,8 @@ def _repair_command() -> list[str] | None:
     """Return the reinstall command if an update was killed halfway, else None.
 
     A killed `uv tool install` leaves links in ~/.local/bin that point at
-    nothing. After a real uninstall the links are gone too, so CEMS stays removed.
+    nothing, or only some of the links. After a real uninstall they are all
+    gone, so CEMS stays removed.
     The killed run may have been a version change, so the hooks are redeployed too.
     """
     import shutil
@@ -149,7 +150,7 @@ def _repair_command() -> list[str] | None:
     bin_dir = Path.home() / ".local" / "bin"
     links = [bin_dir / name for name in ("cems", "cems-mcp", "cems-observer", "cems-server")]
     uv = shutil.which("uv")
-    if uv and any(link.is_symlink() and not link.exists() for link in links):
+    if uv and any(link.is_symlink() for link in links) and not all(link.exists() for link in links):
         script = (
             '"$1" tool install "cems @ git+https://github.com/chocksy/cems.git" --force'
             ' && "$2" update --hooks >/dev/null 2>&1'
@@ -206,12 +207,16 @@ def _maybe_auto_update() -> None:
     except OSError:
         return
 
+    # Run from home: in a project with its own .cems/credentials, the hook redeploy
+    # would rewrite that file and skip the global hooks.
+    home = Path.home()
+
     repair = _repair_command()
     if repair:
         with (marker.parent / "update.log").open("a") as log:
             log.write(f"[{time.strftime('%Y-%m-%d %H:%M:%S UTC', time.gmtime())}] REPAIR: commands missing, reinstalling\n")
             log.flush()
-            subprocess.Popen(repair, stdout=log, stderr=log, start_new_session=True)
+            subprocess.Popen(repair, cwd=home, stdout=log, stderr=log, start_new_session=True)
         return
 
     # Find cems binary
@@ -223,6 +228,7 @@ def _maybe_auto_update() -> None:
     try:
         subprocess.Popen(
             [cems_bin, "update"],
+            cwd=home,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
             start_new_session=True,

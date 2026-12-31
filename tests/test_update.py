@@ -39,14 +39,24 @@ def home(tmp_path, monkeypatch):
     return tmp_path
 
 
-def test_hook_reinstalls_when_links_are_dangling(home):
-    (home / ".local/bin/cems-mcp").symlink_to(home / "gone")
+@pytest.mark.parametrize("target", ["gone", "."])
+def test_hook_reinstalls_when_links_are_dangling_or_partly_missing(home, target):
+    (home / ".local/bin/cems-mcp").symlink_to(home / target)
     with patch.object(hook.subprocess, "Popen") as popen:
         hook._maybe_auto_update()
     command = popen.call_args.args[0]
     assert command[-2:] == ["/bin/uv", str(home / ".local/bin/cems")]
+    assert popen.call_args.kwargs["cwd"] == home
     assert "tool install" in command[2] and "update --hooks" in command[2]
     assert "REPAIR" in (home / ".cems/update.log").read_text()
+
+
+def test_hook_runs_the_update_from_home(home, monkeypatch):
+    monkeypatch.setattr("shutil.which", lambda c: f"/bin/{c}")
+    with patch.object(hook.subprocess, "Popen") as popen:
+        hook._maybe_auto_update()
+    assert popen.call_args.args[0] == ["/bin/cems", "update"]
+    assert popen.call_args.kwargs["cwd"] == home
 
 
 def test_hook_leaves_an_uninstalled_cems_alone(home):
